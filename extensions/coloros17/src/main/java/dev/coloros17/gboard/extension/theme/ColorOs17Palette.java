@@ -156,7 +156,15 @@ public final class ColorOs17Palette {
             int chipFill = solid ? 0xFF232327 : Color.argb(Math.max(22, Math.round(letterAlpha * 0.82f)), 0xF5, 0xF6, 0xFA);
             int popupFill = solid ? 0xFF2E2E34 : 0xEB222228;
             if (cfg.expressiveShapes) {
-                modFill = tonal(context, android.R.color.system_accent2_700, solid ? 255 : 110, modFill);
+                // Material You: wallpaper tones on every surface, still translucent for the frosted look.
+                panelFill = tonal(context, android.R.color.system_neutral1_900, panelAlpha, panelFill);
+                letterFill = tonal(context, android.R.color.system_neutral2_600,
+                        solid || cfg.keyOpacity >= 0 ? letterAlpha : 130, letterFill);
+                spaceFill = tonal(context, android.R.color.system_accent2_600, solid ? 255 : 140, spaceFill);
+                modFill = tonal(context, android.R.color.system_accent2_700, solid ? 255 : 225, modFill);
+                modActiveFill = tonal(context, android.R.color.system_accent1_600, 255, modActiveFill);
+                pillFill = tonal(context, android.R.color.system_accent2_700, solid ? 255 : 200, pillFill);
+                chipFill = tonal(context, android.R.color.system_accent2_700, solid ? 255 : 180, chipFill);
             }
 
             return new ColorOs17Palette(
@@ -203,7 +211,13 @@ public final class ColorOs17Palette {
             int chipFill = Color.argb(Math.max(150, Math.round(letterAlpha * 0.88f)), 0xFF, 0xFF, 0xFF);
             int popupFill = solid ? 0xFFFFFFFF : 0xF5FFFFFF;
             if (cfg.expressiveShapes) {
-                modFill = tonal(context, android.R.color.system_accent2_100, modAlpha, modFill);
+                panelFill = tonal(context, android.R.color.system_accent2_50, panelAlpha, panelFill);
+                letterFill = tonal(context, android.R.color.system_neutral1_10, letterAlpha, letterFill);
+                spaceFill = tonal(context, android.R.color.system_neutral1_10, spaceAlpha, spaceFill);
+                modFill = tonal(context, android.R.color.system_accent2_200, modAlpha, modFill);
+                modActiveFill = tonal(context, android.R.color.system_accent1_200, 255, modActiveFill);
+                pillFill = tonal(context, android.R.color.system_accent2_100, pillAlpha, pillFill);
+                chipFill = tonal(context, android.R.color.system_accent2_100, pillAlpha, chipFill);
             }
 
             return new ColorOs17Palette(
