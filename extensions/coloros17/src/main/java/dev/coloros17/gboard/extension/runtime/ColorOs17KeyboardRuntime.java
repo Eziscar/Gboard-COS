@@ -370,6 +370,7 @@ public final class ColorOs17KeyboardRuntime {
                 try {
                     if (!state.hiding) {
                         applyIfReady(inputView, state);
+                        enforceToolbarIcons(inputView, state);
                     }
                 } catch (Throwable ignored) {
                 }
@@ -388,6 +389,39 @@ public final class ColorOs17KeyboardRuntime {
             };
             inputView.addOnLayoutChangeListener(layout);
             state.layoutListener = layout;
+        }
+    }
+
+    /**
+     * Runs before every frame is drawn, so a stock Gboard toolbar icon is swapped before it can
+     * appear. Covers icons Gboard sets late or on views that are still hidden.
+     */
+    private static void enforceToolbarIcons(View inputView, SessionState state) {
+        Context context = inputView.getContext();
+        if (!ColorOs17Prefs.isUserUnlocked(context)) return;
+        ColorOs17Prefs.Config cfg = ColorOs17Prefs.snapshot(context);
+        if (!cfg.enabled || !cfg.oppoIconsEnabled) return;
+        ColorOs17Palette palette = ColorOs17Palette.resolve(context, cfg);
+        float density = context.getResources().getDisplayMetrics().density;
+        swapStockIcons(inputView, cfg, palette.primaryText, density, state);
+    }
+
+    private static void swapStockIcons(View view, ColorOs17Prefs.Config cfg, int color,
+            float density, SessionState state) {
+        Object rawTag = view.getTag();
+        String tag = rawTag instanceof String s ? s : "";
+        // Keys are handled by applyTargets; skipping them keeps this walk cheap.
+        if (tag.startsWith(".keyboard-body-area")) return;
+        if (view instanceof ImageView img) {
+            if (!(img.getDrawable() instanceof CouiVectorIcons.CouiIconDrawable)
+                    && img.getDrawable() != null && !tag.contains("background-icon")) {
+                tryApplyOppoIcon(img, tag, color, true, cfg.writingToolsGradientEnabled,
+                        state.appliedLettersUppercase, density, state);
+            }
+        } else if (view instanceof ViewGroup group) {
+            for (int i = 0, c = group.getChildCount(); i < c; i++) {
+                swapStockIcons(group.getChildAt(i), cfg, color, density, state);
+            }
         }
     }
 
@@ -803,6 +837,9 @@ public final class ColorOs17KeyboardRuntime {
             ColorOs17Palette palette,
             float density) {
         float keyRadiusPx = cfg.keyCornerDp * density;
+        // Material 3 Expressive: softer letter keys, full-pill function, space and Enter keys.
+        float letterRadiusPx = cfg.expressiveShapes ? Math.max(keyRadiusPx, 14f * density) : keyRadiusPx;
+        float pillRadiusPx = cfg.expressiveShapes ? 999f : keyRadiusPx;
         boolean keyContour = cfg.contourEnabled && cfg.keyContourEnabled;
         float keyLine = keyContour ? palette.keyContourLineAlpha : 0f;
         float keyGlow = keyContour ? palette.keyInnerGlowAlpha : 0f;
@@ -903,7 +940,7 @@ public final class ColorOs17KeyboardRuntime {
                 case KIND_LETTER_KEY:
                     applyGlassKey(v, CouiGlassKeyDrawable.ROLE_LETTER,
                             palette.letterKeyFill, palette.modifierActivatedFill,
-                            keyRadiusPx, keyLine, keyGlow, false, palette, density, state);
+                            letterRadiusPx, keyLine, keyGlow, false, palette, density, state);
                     styleKeyContent(v, false, forceTextColors, lettersUppercase, cfg, keyTypeface,
                             palette.primaryText, palette.secondaryText, density, state);
                     break;
@@ -911,7 +948,7 @@ public final class ColorOs17KeyboardRuntime {
                 case KIND_MODIFIER_KEY:
                     applyGlassKey(v, CouiGlassKeyDrawable.ROLE_MODIFIER,
                             palette.modifierKeyFill, palette.modifierActivatedFill,
-                            keyRadiusPx, keyLine * 0.90f, keyGlow * 0.85f, false, palette, density, state);
+                            pillRadiusPx, keyLine * 0.90f, keyGlow * 0.85f, false, palette, density, state);
                     styleKeyContent(v, false, forceTextColors, lettersUppercase, cfg, keyTypeface,
                             palette.primaryText, palette.secondaryText, density, state);
                     break;
@@ -919,7 +956,7 @@ public final class ColorOs17KeyboardRuntime {
                 case KIND_SPACE_KEY:
                     applyGlassKey(v, CouiGlassKeyDrawable.ROLE_SPACE,
                             palette.spaceKeyFill, palette.modifierActivatedFill,
-                            keyRadiusPx, keyLine, keyGlow, cfg.spacebarWaveformEnabled, palette, density, state);
+                            pillRadiusPx, keyLine, keyGlow, cfg.spacebarWaveformEnabled, palette, density, state);
                     styleKeyContent(v, true, forceTextColors, lettersUppercase, cfg, keyTypeface,
                             palette.secondaryText, palette.secondaryText, density, state);
                     break;
@@ -1027,7 +1064,7 @@ public final class ColorOs17KeyboardRuntime {
                     break;
 
                 case KIND_ACTION_KEY:
-                    applyActionKey(v, keyRadiusPx, keyLine, keyGlow, actionLine, cfg, palette,
+                    applyActionKey(v, pillRadiusPx, keyLine, keyGlow, actionLine, cfg, palette,
                             keyTypeface, density, state);
                     break;
 
