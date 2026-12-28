@@ -371,6 +371,13 @@ public final class ColorOs17KeyboardRuntime {
                     if (!state.hiding) {
                         applyIfReady(inputView, state);
                         enforceToolbarIcons(inputView, state);
+                        // Our spacing changes need a new layout pass. Hold this frame back so the
+                        // unspaced (oversized) toolbar is never shown. Capped to avoid a frozen keyboard.
+                        if (inputView.isLayoutRequested() && state.heldFrames < 2) {
+                            state.heldFrames++;
+                            return false;
+                        }
+                        state.heldFrames = 0;
                     }
                 } catch (Throwable ignored) {
                 }
@@ -2587,6 +2594,7 @@ public final class ColorOs17KeyboardRuntime {
 
         ViewTreeObserver vto;
         ViewTreeObserver.OnPreDrawListener preDrawListener;
+        int heldFrames;
         ViewTreeObserver.OnGlobalLayoutListener globalLayoutListener;
         View.OnLayoutChangeListener layoutListener;
         WeakReference<View> keyboardRoot;
