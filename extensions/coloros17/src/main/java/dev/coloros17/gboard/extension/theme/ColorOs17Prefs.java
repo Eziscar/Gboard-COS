@@ -51,6 +51,7 @@ public final class ColorOs17Prefs {
     public static final String KEY_CONTOUR_INTENSITY = "contour_intensity";
     public static final String KEY_PANEL_TOP_GLOW = "panel_top_glow";
     public static final String KEY_KEY_CONTOUR = "key_contour";
+    public static final String KEY_EXPRESSIVE = "m3_expressive";
     public static final String KEY_ENTER_ACCENT_MODE = "enter_accent_mode";
     public static final String KEY_ENTER_CUSTOM_COLOR = "enter_custom_color";
     public static final String KEY_ENTER_MONET_BOOST = "enter_monet_boost";
@@ -183,7 +184,7 @@ public final class ColorOs17Prefs {
                 DEFAULT_KEY_OPACITY_AUTO,
                 DEFAULT_PANEL_CORNER_DP,
                 DEFAULT_KEY_CORNER_DP,
-                true,
+                false,
                 DEFAULT_CONTOUR_INTENSITY,
                 true,
                 true,
@@ -205,6 +206,7 @@ public final class ColorOs17Prefs {
                 true,
                 DEFAULT_SIDE_PADDING_DP,
                 DEFAULT_FONT_SCALE_PCT,
+                true,
                 true
         );
 
@@ -237,6 +239,7 @@ public final class ColorOs17Prefs {
         public final boolean spacebarWaveformEnabled;
         public final boolean oppoFontEnabled;
         public final boolean rightAlignToolbar;
+        public final boolean expressiveShapes;
         public final int sidePaddingDp;
         public final int keyFontScalePct;
         public final boolean writingToolsGradientEnabled;
@@ -273,7 +276,8 @@ public final class ColorOs17Prefs {
                 boolean rightAlignToolbar,
                 int sidePaddingDp,
                 int keyFontScalePct,
-                boolean writingToolsGradientEnabled) {
+                boolean writingToolsGradientEnabled,
+                boolean expressiveShapes) {
             this.version = version;
             this.enabled = enabled;
             this.visualTier = visualTier;
@@ -306,6 +310,7 @@ public final class ColorOs17Prefs {
             this.sidePaddingDp = sidePaddingDp;
             this.keyFontScalePct = keyFontScalePct;
             this.writingToolsGradientEnabled = writingToolsGradientEnabled;
+            this.expressiveShapes = expressiveShapes;
         }
 
         public static Config from(SharedPreferences sp, int version) {
@@ -326,7 +331,7 @@ public final class ColorOs17Prefs {
                     clampAutoOrRange(sp.getInt(KEY_KEY_OPACITY, DEFAULT_KEY_OPACITY_AUTO), 5, 100),
                     clamp(sp.getInt(KEY_PANEL_CORNER_DP, DEFAULT_PANEL_CORNER_DP), 0, 36),
                     clamp(sp.getInt(KEY_KEY_CORNER_DP, DEFAULT_KEY_CORNER_DP), 4, 18),
-                    sp.getBoolean(KEY_CONTOUR_ENABLED, true),
+                    sp.getBoolean(KEY_CONTOUR_ENABLED, false),
                     clamp(sp.getInt(KEY_CONTOUR_INTENSITY, DEFAULT_CONTOUR_INTENSITY), 0, 100),
                     sp.getBoolean(KEY_PANEL_TOP_GLOW, true),
                     sp.getBoolean(KEY_KEY_CONTOUR, true),
@@ -348,7 +353,8 @@ public final class ColorOs17Prefs {
                     sp.getBoolean(KEY_RIGHT_ALIGN_TOOLBAR, true),
                     clamp(sp.getInt(KEY_SIDE_PADDING_DP, DEFAULT_SIDE_PADDING_DP), 0, 24),
                     clamp(sp.getInt(KEY_FONT_SCALE_PCT, DEFAULT_FONT_SCALE_PCT), 80, 130),
-                    sp.getBoolean(KEY_WRITING_TOOLS_GRADIENT, true)
+                    sp.getBoolean(KEY_WRITING_TOOLS_GRADIENT, true),
+                    sp.getBoolean(KEY_EXPRESSIVE, true)
             );
         }
 

@@ -115,6 +115,16 @@ public final class ColorOs17Palette {
         }
     }
 
+    /** Wallpaper-derived tone at the given alpha; keeps the fallback below Android 12. */
+    private static int tonal(Context context, int colorRes, int alpha, int fallback) {
+        if (context == null || android.os.Build.VERSION.SDK_INT < 31) return fallback;
+        try {
+            return (context.getColor(colorRes) & 0x00FFFFFF) | (alpha << 24);
+        } catch (Throwable ignored) {
+            return fallback;
+        }
+    }
+
     public static ColorOs17Palette resolve(Context context, ColorOs17Prefs.Config cfg) {
         boolean dark = resolveDarkMode(context, cfg);
         int tier = cfg.effectiveTier(context);
@@ -145,6 +155,9 @@ public final class ColorOs17Palette {
             int pillFill = solid ? 0xFF232327 : Color.argb(pillAlpha, 0xF5, 0xF6, 0xFA);
             int chipFill = solid ? 0xFF232327 : Color.argb(Math.max(22, Math.round(letterAlpha * 0.82f)), 0xF5, 0xF6, 0xFA);
             int popupFill = solid ? 0xFF2E2E34 : 0xEB222228;
+            if (cfg.expressiveShapes) {
+                modFill = tonal(context, android.R.color.system_accent2_700, solid ? 255 : 110, modFill);
+            }
 
             return new ColorOs17Palette(
                     true,
@@ -189,6 +202,9 @@ public final class ColorOs17Palette {
             int pillFill = Color.argb(pillAlpha, 0xFF, 0xFF, 0xFF);
             int chipFill = Color.argb(Math.max(150, Math.round(letterAlpha * 0.88f)), 0xFF, 0xFF, 0xFF);
             int popupFill = solid ? 0xFFFFFFFF : 0xF5FFFFFF;
+            if (cfg.expressiveShapes) {
+                modFill = tonal(context, android.R.color.system_accent2_100, modAlpha, modFill);
+            }
 
             return new ColorOs17Palette(
                     false,
