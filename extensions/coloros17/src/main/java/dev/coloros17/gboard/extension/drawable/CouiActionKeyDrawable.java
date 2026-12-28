@@ -172,12 +172,13 @@ public final class CouiActionKeyDrawable extends Drawable {
         try {
             canvas.translate(left, top);
             CouiContourShaderEngine.drawHardwareOrCached(
-                    canvas, bitmapPaint, w, h, cornerRadiusPx, cornerRadiusPx, density,
+                    canvas, bitmapPaint, w, h, Math.min(cornerRadiusPx, Math.min(w, h) * 0.5f),
+                    Math.min(cornerRadiusPx, Math.min(w, h) * 0.5f), density,
                     CouiContourShaderEngine.STYLE_ACTION, accentColor,
                     lineAlpha, lineAlpha * 0.30f, dark, 0);
 
             if (neighborGlowProgress > 0.004f && neighborRadiusPx > 1f) {
-                ensureClipPath(w, h, cornerRadiusPx);
+                ensureClipPath(w, h, Math.min(cornerRadiusPx, Math.min(w, h) * 0.5f));
                 float lx = neighborLightX - left;
                 float ly = neighborLightY - top;
                 int rimAlpha = Math.round(neighborGlowProgress * 150f);
@@ -201,7 +202,7 @@ public final class CouiActionKeyDrawable extends Drawable {
 
             float pressIntensity = Math.max(spotlightProgress, isPressed ? 0.55f : 0f);
             if (pressIntensity > 0.005f) {
-                ensureClipPath(w, h, cornerRadiusPx);
+                ensureClipPath(w, h, Math.min(cornerRadiusPx, Math.min(w, h) * 0.5f));
                 int washAlpha = Math.round(pressIntensity * 48f);
                 pressWashPaint.setColor(Color.argb(washAlpha, 255, 255, 255));
                 canvas.drawPath(clipPath, pressWashPaint);

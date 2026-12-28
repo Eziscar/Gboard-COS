@@ -266,7 +266,7 @@ public final class CouiGlassKeyDrawable extends Drawable {
                 : (role == ROLE_POPUP ? CouiContourShaderEngine.STYLE_POPUP : CouiContourShaderEngine.STYLE_KEY);
         float effRadius = (isCirclePill || role == ROLE_CIRCLE_PILL)
                 ? Math.min(w, h) * 0.5f
-                : cornerRadiusPx;
+                : Math.min(cornerRadiusPx, Math.min(w, h) * 0.5f);
         int baseFill = (isActivated && activatedFillArgb != 0) ? activatedFillArgb : fillArgb;
         if (baseFill == Color.TRANSPARENT && !isPressed && spotlightProgress <= 0.005f) {
             return;
